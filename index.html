@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>XatSpace – Jefa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  height:100vh;
+  font-family:'Poppins',sans-serif;
+  background:radial-gradient(circle at top,#2864bd,#174888,#234eac);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+
+/* CONTENEDOR PRINCIPAL (YA EXISTÍA) */
+.wrapper{
+  position:relative;
+  display:flex;
+  align-items:center;
+}
+
+/* BOTONES PEGADOS A LA CARD */
+.menu-left{
+  position:absolute;
+  left:-100px;       /* pegado a la card */
+  top:36%;
+  transform:translateY(-50%);
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  z-index:10;
+}
+
+.menu-left a{
+  position:relative;
+  width:110px;
+  padding:10px 0;
+  text-align:center;
+
+  background:rgba(234, 241, 248, 0.712);
+  backdrop-filter:blur(14px);
+
+  border-radius:10px;
+  border:1px solid rgba(49, 132, 241, 0.35); /* 👈 BORDE */
+  
+  font-size:13px;
+  color:#dceefc;
+  text-decoration:none;
+
+  box-shadow:
+    inset 0 0 1px rgba(58, 119, 250, 0.6),  /* brillo glass */
+    0 4px 10px rgba(40, 81, 128, 0.25);
+
+  transition:transform .25s ease,
+             box-shadow .25s ease,
+             border-color .25s ease;
+
+  font-family:'Poppins',sans-serif;
+  overflow:hidden;
+}
+
+
+.menu-left a::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(
+    135deg,
+    rgb(118, 170, 248),
+    rgb(122, 166, 248),
+    rgb(112, 157, 253)
+  );
+  opacity:0;
+  transition:opacity .15s ease;
+}
+
+
+
+.menu-left a:hover{
+  transform:translateX(-10px);
+  box-shadow:0 2px 2px rgba(114, 177, 248, 0.795);
+}
+
+.menu-left a:hover::after{
+  opacity:0;
+}
+
+
+.menu-left a:active::before{
+  opacity:0;
+}
+
+
+/* TARJETA */
+.card{
+  position:relative;
+  width:420px;
+  height:560px;
+  border-radius:30px;
+  background:rgba(168, 176, 185, 0.959);
+  backdrop-filter:blur(20px);
+  box-shadow:0 15px 10px rgba(124, 132, 141, 0.637);
+  z-index:2;
+  overflow:hidden; /* IMPORTANTE */
+}
+
+/* BORDE INTERNO */
+.card::before{
+  content:"";
+  position:absolute;
+  inset:14px;                 /* separación del borde */
+  border-radius:22px;
+  border:1.5px solid rgba(255,255,255,.75);
+  pointer-events:none;
+}
+
+
+
+
+
+.avatar{
+  position:absolute;
+  top:20px;
+  left:50%;
+  transform:translateX(-50%);
+  width:160px;
+  height:160px;
+  border-radius:50%;
+  overflow:hidden;
+  border:4px solid rgba(255,255,255,.8);
+}
+
+
+.avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.name{
+  position:absolute;
+  top:230px;
+  left:50%;
+  transform:translateX(-50%);
+  font-family:'Playfair Display',serif;
+  font-size:28px;
+  color:#ffe8e8;
+}
+
+
+.subtitle{
+  position:absolute;
+  top:280px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:13px;
+  color:#fdeaea;
+}
+
+
+.bio{
+  position:absolute;
+  top:315px;
+  left:50%;
+  transform:translateX(-50%);
+  width:80%;
+ white-space: pre-wrap; /* permite saltos y wrapping natural */
+
+  padding:14px 16px;                 /* espacio interno del texto */
+  font-size:11px;
+  line-height:1.6;
+  color:#fcf3f4;
+   text-align:center;
+  background:rgba(102, 151, 224, 0.596);  /* fondo suave */
+  backdrop-filter:blur(10px);
+  border-radius:16px;
+
+  box-shadow:0 2px 4px rgba(68, 30, 30, 0.12);
+}
+
+
+
+/* FIRMA */
+.firma{
+  position:absolute;
+  bottom:40px;
+  left:50%;
+  transform:translateX(-50%);
+}
+
+
+.firma img{
+  max-width:280px;
+}
+
+/* FOOTER */
+.footer{
+  position:absolute;
+  bottom:30px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:8px;
+  color:#eef6fdaa;
+}
+
+/* OVERLAY */
+.modal-overlay{
+  position:fixed;
+  inset:0;
+
+  /* MÁS TRANSPARENTE */
+  background: rgba(180, 219, 255, 0.08);
+
+  /* BLUR MÁS SUAVE */
+  backdrop-filter: blur(7px);
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  pointer-events:none;
+  transition:.35s ease;
+  z-index:999;
+}
+
+
+/* ACTIVO */
+.modal-overlay.active{
+  opacity:1;
+  pointer-events:auto;
+}
+
+/* CONTENIDO */
+.modal-content{
+  position:relative;
+  width:90%;
+  max-width:650px;
+  height:530px;
+  border-radius:20px;
+  overflow:visible;   /* ✅ CLAVE */
+  box-shadow:0 0 40px rgba(118, 182, 241, 0.466);
+  animation:zoomIn .35s ease;
+}
+
+
+.modal-content::before{
+  content:"";
+  position:absolute;
+  inset:-3px;
+  border-radius:25px;
+  border:3px solid rgba(255, 255, 255, 0.9);
+  pointer-events:none;
+
+  box-shadow:
+    0 0 25px rgba(84, 131, 192, 0.9),
+    0 0 60px rgba(90, 138, 194, 0.5);
+}
+
+
+/* IFRAME */
+.modal-content iframe{
+  width:100%;
+  height:100%;
+  border:none;
+  border-radius:20px;
+  overflow:hidden;
+}
+
+
+/* BOTÓN CERRAR */
+.modal-close{
+  position:absolute;
+  top:7px;
+  right:10px;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:rgba(255,255,255,.75);
+  backdrop-filter:blur(8px);
+  color:#6eadf5;
+  font-size:22px;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  z-index:1000;
+  box-shadow:0 6px 18px rgba(40, 81, 120, 0.45);
+  transition:.25s ease;
+}
+
+.modal-close:hover{
+  background:#d6edff;
+  transform:scale(1.15);
+}
+
+
+@keyframes zoomIn{
+  from{transform:scale(.85); opacity:0}
+  to{transform:scale(1); opacity:1}
+}
+
+#heartsCanvas{
+  position:fixed;
+  inset:0;
+  z-index:0;            /* detrás de todo */
+  pointer-events:none;  /* no molesta clicks */
+}
+
+/* ===============================
+   🎧 PLAYER LATERAL SHULA
+   =============================== */
+
+.player-slide{
+  position:absolute;
+  top:670px;
+  right:0;
+  transform: translateX(260px); /* OCULTO */
+  width:200px;
+  height:100px;
+  display:flex;
+  align-items:center;
+  transition: transform .6s cubic-bezier(.4,0,.2,1);
+  z-index:10060;
+}
+
+.player-slide.active{
+  transform: translateX(0); /* VISIBLE */
+}
+
+
+
+.player-tab{
+  width:40px;
+  height:120px;
+  background: linear-gradient(180deg,#71a9fd,#3676ca7a);
+  border-radius:15px 0 0 15px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  cursor:pointer;
+  box-shadow:0 0 25px rgba(0, 132, 255, 0.6);
+}
+
+.player-glass{
+  width:200px;
+  height:40%;
+  padding:4px;
+  background: rgba(129, 178, 223, 0.575);
+  backdrop-filter: blur(18px);
+
+  border-radius:20px;                     /* ✔ bordes iguales */
+  border:1px solid rgba(255,255,255,.25);
+  margin-left:-1px;                       /* ✔ unión perfecta */
+
+  box-shadow:
+    inset 0 0 20px rgba(255,255,255,.15),
+    0 0 40px rgba(88, 138, 194, 0.45);
+}
+
+
+.music-title{
+  font-size:11px;
+  letter-spacing:2px;
+  color:#d6e8ff;
+  text-transform:uppercase;
+  margin-bottom:6px;
+  text-align:center;
+}
+
+.animated-song{
+  font-size:12px;
+  margin-bottom:14px;
+  background: linear-gradient(90deg,#fff,#e3f0fc,#fff);
+  background-size:200% auto;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation: songGlow 4s linear infinite;
+}
+
+@keyframes songGlow{
+  to{ background-position:200% center; }
+}
+
+.player-controls{
+  display:flex;
+  justify-content:center;
+  gap:16px;
+}
+
+.player-controls button{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background: rgba(255,255,255,.18);
+  border:1px solid rgba(255,255,255,.3);
+  cursor:pointer;
+  backdrop-filter: blur(12px);
+  transition:.3s;
+}
+
+.player-controls button:hover{
+  transform: scale(1.15);
+  box-shadow:0 0 25px rgba(235, 243, 253, 0.8);
+}
+
+.progress{
+  margin-top:14px;
+  width:100%;
+  accent-color:#d7e3ee;
+}
+.btn-player{
+  position:relative;
+}
+
+/* CONTENEDOR DEL PLAYER */
+.player-drop{
+  position:fixed;               /* 🔥 SALE del menú */
+  left:calc(140% - 210px);       /* alineado con la card */
+  top:42%;                      /* misma altura del menú */
+  margin-top:120px;             /* cae hacia abajo */
+  width:260px;
+
+  transform: translateY(-15px);
+  opacity:0;
+  pointer-events:none;
+
+  transition:.4s ease;
+  z-index:1000;
+}
+
+
+
+/* ACTIVO */
+.player-drop.active{
+  transform: translateY(0);
+  opacity:1;
+  pointer-events:auto;
+}
+
+/* 🔧 FIX: el wrapper del reproductor debe comportarse como un botón */
+.menu-left .btn-player{
+  width:110px;            /* igual que .menu-left a */
+  display:block;
+}
+
+/* asegura que el <a> interno no altere el layout */
+.menu-left .btn-player > a{
+  width:100%;
+  display:block;
+}
+
+img{
+  pointer-events:none;
+  user-select:none;
+}
+
+
+.home-icon{
+  position:absolute;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+
+  right:-6px;
+  bottom:-6px;
+
+  /* FONDO MÁS SÓLIDO */
+  background: linear-gradient(
+    145deg,
+    #d6e8ff,
+    #a8c9f4
+  );
+
+  border:2px solid #fff;
+
+  box-shadow:
+    0 4px 12px rgba(82, 134, 182, 0.45),
+    inset 0 0 6px rgba(255,255,255,.8);
+
+  z-index:10;
+  cursor:pointer;
+  transition:.25s ease;
+}
+
+/* icono */
+.home-icon::before{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:17px;
+  color:#437bb9;
+}
+
+.home-icon:hover{
+  transform:scale(1.15);
+}
+
+/* contenedor del avatar */
+.avatar-wrap{
+  position:absolute;
+  top:40px;
+  left:50%;
+  transform:translateX(-50%);
+  width:160px;
+  height:160px;
+}
+
+/* avatar original intacto */
+.avatar{
+  position:relative;
+  width:100%;
+  height:100%;
+}
+
+/* icono fuera del círculo */
+.home-icon{
+  position:absolute;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+
+  top:150px;
+  left: 20px;
+
+  z-index:15;
+  cursor:pointer;
+  transition:.25s ease;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.home-icon img{
+  width:30px;      /* tamaño del icono */
+  height:30px;
+  pointer-events:none;
+}
+
+.home-icon:hover{
+  transform:scale(1.15);
+}
+
+/* icono fuera del círculo */
+.forum-icon{
+  position:absolute;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+
+  top:120px;
+  left: -6px;
+
+  z-index:15;
+  cursor:pointer;
+  transition:.25s ease;
+
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.forum-icon img{
+  width:30px;      /* tamaño del icono */
+  height:30px;
+  pointer-events:none;
+}
+
+.forum-icon:hover{
+  transform:scale(1.15);
+}
+/* ===============================
+   INTRO PRINCIPAL
+================================ */
+
+.intro{
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background: radial-gradient(
+    circle at top,
+    #00325a,
+    #003050,
+    #002e53
+  );
+  overflow:hidden;
+}
+
+
+
+/* ===============================
+   CORAZÓN ENTER – ESTRUCTURA
+================================ */
+
+.heart-wrapper{
+  transform: translateY(-10px);
+}
+
+.heart-enter{
+  position:relative;
+  width:130px;
+  height:130px;
+  cursor:pointer;
+
+  transform:rotate(-45deg);
+  animation:heartFloat 3s ease-in-out infinite;
+
+  filter:
+    drop-shadow(0 0 25px rgba(23, 129, 216, 0.8))
+    drop-shadow(0 0 60px rgba(18, 108, 192, 0.6));
+
+  transition:.35s ease;
+}
+
+/* ===============================
+   FORMA DEL CORAZÓN (ATRÁS)
+================================ */
+
+.heart-enter::before,
+.heart-enter::after{
+  content:"";
+  position:absolute;
+  width:130px;
+  height:130px;
+  border-radius:50%;
+  z-index:1; /* 👈 base */
+
+  background:linear-gradient(
+    145deg,
+    #88c7fa,
+    #1976cc,
+    #166cce
+  );
+}
+
+.heart-enter::before{
+  top:-65px;
+  left:0;
+}
+
+.heart-enter::after{
+  left:65px;
+  top:0;
+}
+
+/* ===============================
+   GLASS CENTRAL (DETRÁS DEL TEXTO)
+================================ */
+
+.heart-glass{
+  position:absolute;
+  inset:0;
+  border-radius:18px;
+  z-index:2; /* 👈 corazón */
+
+  background:linear-gradient(
+    145deg,
+    rgba(255,255,255,.35),
+    rgba(180, 215, 255, 0.85)
+  );
+
+  backdrop-filter:blur(14px);
+
+  box-shadow:
+    inset 0 0 28px rgba(255,255,255,.45),
+    0 0 45px rgba(100, 180, 255, 0.75);
+}
+
+/* BORDE INTERNO */
+.heart-glass::after{
+  content:"";
+  position:absolute;
+  inset:18px;
+  border-radius:16px;
+  border:1px solid rgba(255,255,255,.85);
+}
+
+/* REFLEJO GLASS */
+.heart-glass::before{
+  content:"";
+  position:absolute;
+  inset:22px;
+  border-radius:14px;
+  background:linear-gradient(
+    120deg,
+    rgba(255,255,255,.65),
+    transparent 60%
+  );
+  opacity:.35;
+}
+
+/* ===============================
+   TEXTO INGRESAR (ADELANTE)
+================================ */
+
+.heart-text{
+  position:absolute;
+  inset:0;
+  z-index:10; /* 👑 SIEMPRE ARRIBA */
+
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+
+  transform:rotate(45deg);
+
+  font-family:'Playfair Display',serif;
+  font-size:17px;
+  letter-spacing:4px;
+  line-height:1;
+
+  color:#599ce9;
+  text-shadow:
+    0 2px 3px rgba(255,255,255,.95),
+    0 0 12px rgba(88, 170, 247, 0.9);
+
+  pointer-events:none;
+}
+
+.heart-text small{
+  font-size:13px;
+  letter-spacing:6px;
+  margin-top:4px;
+}
+
+/* ===============================
+   MINI CORAZONES
+================================ */
+
+.mini-heart{
+  position:absolute;
+  width:14px;
+  height:14px;
+  z-index:3; /* debajo del texto */
+
+  background:linear-gradient(145deg,#ffd6dc,#6ea6fa);
+  transform:rotate(-45deg);
+  opacity:.75;
+  animation:floatMini 3s ease-in-out infinite;
+}
+
+.mini-heart::before,
+.mini-heart::after{
+  content:"";
+  position:absolute;
+  width:14px;
+  height:14px;
+  background:inherit;
+  border-radius:50%;
+}
+
+.mini-heart::before{ top:-7px; left:0; }
+.mini-heart::after{ left:7px; top:0; }
+
+/* POSICIONES */
+.mh1{ left:-26px; top:22px; animation-delay:.2s; }
+.mh2{ right:-26px; top:38px; animation-delay:.4s; }
+.mh3{ left:18px; bottom:-28px; animation-delay:.6s; }
+.mh4{ right:20px; bottom:-32px; animation-delay:.8s; }
+
+/* ===============================
+   EFECTOS
+================================ */
+
+.heart-enter:hover{
+  transform:rotate(-45deg) scale(1.12);
+}
+
+@keyframes heartFloat{
+  0%,100%{ transform:rotate(-45deg) translateY(0); }
+  50%{ transform:rotate(-45deg) translateY(-10px); }
+}
+
+@keyframes floatMini{
+  0%,100%{ transform:rotate(-45deg) translateY(0); opacity:.6; }
+  50%{ transform:rotate(-45deg) translateY(-8px); opacity:1; }
+}
+
+/* ===============================
+   TRANSICIÓN DE PÁGINA PREMIUM
+================================ */
+
+#page-transition{
+  position:fixed;
+  inset:0;
+  background:radial-gradient(circle at center,
+    rgba(137, 176, 248, 0.85),
+    rgba(20, 90, 196, 0.95)
+  );
+  opacity:0;
+  pointer-events:none;
+  z-index:9999;
+  transform:scale(1.2);
+  filter:blur(20px);
+  transition:
+    opacity .9s ease,
+    transform .9s ease,
+    filter .9s ease;
+}
+
+body.is-transitioning #page-transition{
+  opacity:1;
+  transform:scale(1);
+  filter:blur(0);
+}
+
+
+/* ===============================
+   CONTENIDO RECONSTRUYÉNDOSE
+================================ */
+
+.page-content{
+  min-height:100vh;
+  width:100%;
+  display:flex;
+  justify-content:center;
+
+  opacity:0;
+  transform:translateY(20px);
+  transition:
+    opacity 1.4s ease,
+    transform 1.4s ease;
+}
+
+body.entered .page-content{
+  opacity:1;
+  transform:translateY(0);
+}
+
+
+
+/* ===============================
+   ESTADO FINAL
+================================ */
+
+body.entered{
+  overflow:auto;
+}
+
+/* ✨ Estela elegante */
+.heart-sparkle{
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  background: radial-gradient(circle, #348aec, transparent);
+  border-radius: 50%;
+ pointer-events:none;
+  z-index: 99998;
+  animation: sparkleFade .6s ease-out forwards;
+}
+
+@keyframes sparkleFade{
+  from{
+    opacity:1;
+    transform: scale(1);
+  }
+  to{
+    opacity:0;
+    transform: scale(2.5);
+  }
+}
+
+/* ===============================
+   🔧 FIX CLICK IFRAMES
+   =============================== */
+html, body{
+  pointer-events: auto !important;
+}
+
+/* CORAZONES ELEGANTES */
+.corazon-xat {
+    position: fixed;
+    font-size: 16px;
+    color: #70abf8;
+    animation: corazonFlotar 3.5s ease-out forwards;
+    pointer-events: none;
+    z-index: 999999;
+    text-shadow: 0 0 6px rgba(87, 133, 219, 0.6);
+}
+
+@keyframes corazonFlotar {
+    0% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-120px) scale(1.4);
+        opacity: 0;
+    }
+}
+
+
+html, body, a, div, span, p, img, button, input, textarea, select, * {
+    cursor: none !important;
+}
+
+
+/* ===============================
+   💍 MARRIED INTEGRADO
+================================ */
+
+.married-card{
+  width:380px;
+  height:520px;
+  background:rgba(90, 143, 223, 0.95);
+  backdrop-filter:blur(22px);
+  border-radius:26px;
+  position:relative;
+  box-shadow:0 18px 35px rgba(40, 81, 120, 0.55);
+  overflow:hidden;
+  margin:auto;
+}
+
+.married-card::before{
+  content:"";
+  position:absolute;
+  inset:14px;
+  border-radius:20px;
+  border:1.5px solid rgba(255,255,255,.75);
+}
+
+.married-card .avatar-wrap{
+  position:absolute;
+  top:30px;
+  left:50%;
+  transform:translateX(-50%);
+  width:160px;
+  height:160px;
+}
+
+.married-card .avatar{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  overflow:hidden;
+  border:4px solid rgba(255,255,255,.85);
+  box-shadow:0 0 30px rgba(71, 162, 247, 0.9);
+}
+
+.married-card .avatar img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.married-heart{
+  position:absolute;
+  right:-5px;
+  bottom:8px;
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:linear-gradient(145deg,#d6e9ff,#a8c9f4);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 0 18px rgba(120, 174, 255, 0.9);
+}
+
+.married-heart span{
+  font-size:18px;
+  color:#0d6dda;
+}
+
+.married-card .name{
+  position:absolute;
+  top:215px;
+  left:50%;
+  transform:translateX(-50%);
+  font-family:'Playfair Display',serif;
+  font-size:26px;
+  color:#d4e3f7;
+}
+
+.married-card .id{
+  position:absolute;
+  top:252px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:12px;
+  color:#deefff;
+}
+
+.married-card .message{
+  position:absolute;
+  top:290px;
+  left:50%;
+  transform:translateX(-50%);
+  width:82%;
+  padding:16px;
+  text-align:center;
+  font-size:15px;
+  line-height:1.6;
+  color:#eef5fd;
+  background:rgba(168, 196, 247, 0.45);
+  backdrop-filter:blur(12px);
+  border-radius:18px;
+}
+
+.married-card .xatme{
+  position:absolute;
+  bottom:60px;
+  left:50%;
+  transform:translateX(-50%);
+}
+
+.married-card .xatme a{
+  padding:8px 28px;
+  border-radius:20px;
+  background:linear-gradient(145deg,#d6e6ff,#a8cff4);
+  border:1px solid rgba(255,255,255,.75);
+  font-size:12px;
+  color:#2f5e9c;
+  text-decoration:none;
+  box-shadow:0 0 18px rgba(120, 179, 255, 0.8);
+  transition:.25s ease;
+}
+
+.married-card .xatme a:hover{
+  transform:scale(1.15);
+}
+
+/* ===============================
+   👥 FRIENDS INTEGRADO
+================================ */
+
+.friends-card{
+  width:420px;
+  height:520px;
+  border-radius:30px;
+  background:rgba(90, 144, 224, 0.95);
+  backdrop-filter:blur(20px);
+  box-shadow:0 15px 25px rgba(44, 79, 145, 0.55);
+  position:relative;
+  overflow:hidden;
+  margin:auto;
+}
+
+.friends-card::before{
+  content:"";
+  position:absolute;
+  inset:14px;
+  border-radius:22px;
+  border:1.5px solid rgba(255,255,255,.75);
+}
+
+.friends-title{
+  text-align:center;
+  margin-top:26px;
+  font-family:'Playfair Display',serif;
+  font-size:26px;
+  color:#d4e3f7;
+  letter-spacing:3px;
+}
+
+.friends-list{
+  margin:24px auto 0;
+  width:82%;
+  max-height:360px;
+  overflow-y:auto;
+  padding-right:6px;
+}
+
+.friend-item{
+  background:rgba(107, 166, 243, 0.55);
+  backdrop-filter:blur(12px);
+  border-radius:18px;
+  padding:10px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:12px;
+  box-shadow:0 4px 10px rgba(120,40,60,.25);
+}
+
+.friend-left{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.friends-card .avatar{
+  width:36px;
+  height:36px;
+  left: 10px;
+  top: 0px;
+  border-radius:50%;
+  background:linear-gradient(145deg,#ffd6e1,#a8ccf4);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:600;
+  font-size:12px;
+  color:#5991da;
+}
+
+.friend-name{
+  font-size:14px;
+  color:#fdeef0;
+}
+
+.friend-id{
+  font-size:11px;
+  color:#fbd0d6;
+}
+
+.friend-btn{
+  padding:6px 14px;
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,.6);
+  background:linear-gradient(145deg,#d6e8ff,#a8ccf4);
+  font-size:11px;
+  color:#5991da;
+  text-decoration:none;
+  transition:.25s ease;
+}
+
+.friend-btn:hover{
+  transform:scale(1.1);
+  box-shadow:0 0 20px rgba(170, 210, 255, 0.9);
+}
+
+/* ===============================
+   🖼 GALERIA INTEGRADA
+================================ */
+
+.gallery-box{
+  position:relative;
+  width:100%;
+  height:100%;
+
+  background:rgba(46, 121, 218, 0.55);
+
+  padding:22px;
+
+  border-radius:24px;            /* 🔴 REDONDEO REAL */
+  overflow:hidden;               /* 🔴 CLAVE PARA NO DEFORMAR */
+
+  backdrop-filter:blur(18px);
+  box-shadow:0 15px 35px rgba(120,20,20,.45);
+}
+
+
+.gallery-box::before{
+  content:"";
+  position:absolute;
+  inset:12px;
+  border-radius:20px;             /* proporcional al exterior */
+  border:1.1px solid rgba(255,255,255,.75);
+  pointer-events:none;
+}
+
+/* HEADER */
+.gallery-header{
+  position: relative;
+  text-align: center;
+  height: 110px;       /* 🔒 ALTURA FIJA */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+
+.gallery-header span{
+  position:relative;
+  display:inline-block;
+  top:-12px;
+  padding:0 18px;
+  font-size:40px;
+  letter-spacing:6px;
+  font-weight:400;
+
+  background:linear-gradient(
+    90deg,
+    #d6e9ff,
+    #d0e5f8,
+    #d6e9ff
+  );
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+
+  text-shadow:
+    0 0 6px rgba(252, 236, 236, 0.8),
+    0 0 14px rgba(255, 232, 232, 0.6);
+}
+
+.gallery-header span{
+  font-weight:200;
+  -webkit-text-stroke: 0.5px rgba(200, 222, 255, 0.6);
+}
+/* LÍNEA */
+.gallery-header::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom: 22px;        /* 🔒 POSICIÓN FIJA */
+  height:1px;
+  z-index:5;
+
+  background:linear-gradient(
+    90deg,
+    transparent,
+    rgba(216, 232, 250, 0.8),
+    rgb(220, 236, 255),
+    rgba(213, 232, 253, 0.8),
+    transparent
+  );
+
+  box-shadow:0 0 8px rgba(180, 210, 255, 0.8);
+}
+
+/* SLIDER */
+.slider{
+  margin-top: -40px;
+  position:relative;
+  width:100%;
+  height:420px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+    transform: translateY(-10px);
+}
+
+/* SLIDE */
+.slide{
+  position:absolute;
+  top:50px;
+  width:220px;
+  height:360px;
+  border-radius:18px;
+  overflow:hidden;
+  transition:.6s ease;
+  filter:brightness(.45);
+  transform:scale(.75);
+  box-shadow:0 12px 30px rgba(0,0,0,.25);
+}
+
+
+
+.slide img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.slide.active:hover::after{
+  opacity:1;
+}
+
+/* ACTIVO */
+.slide.active{
+  transform:scale(1);
+  filter:brightness(1);
+  opacity:1;
+  box-shadow:
+    0 0 0 2px rgba(255,255,255,.9),
+    0 0 35px rgba(168, 202, 247, 0.9);
+  z-index:3;
+}
+
+
+/* IZQ / DER */
+.slide.left{
+opacity:.6;
+  transform:translateX(-260px) scale(.8);
+  z-index:1;
+}
+
+.slide.right{
+  opacity:.6;
+  transform:translateX(260px) scale(.8);
+  z-index:1;
+}
+
+
+/* FLECHAS */
+.nav{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  width:46px;
+  height:46px;
+  border-radius:50%;
+  background:rgba(225, 238, 253, 0.692);
+  backdrop-filter:blur(10px);
+  color:#5f9fe9;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  font-size:22px;
+  box-shadow:0 8px 20px rgba(120,40,90,.35);
+  transition:.3s ease;
+  z-index:5;
+}
+
+.nav:hover{
+  background:#d6e9ff;
+  transform:translateY(-50%) scale(1.15);
+}
+
+.nav.prev{left:18px}
+.nav.next{right:18px}
+
+</style>
+</head>
+
+<body>
+
+<!-- INTRO -->
+<div class="intro" id="intro">
+  <div class="heart-wrapper">
+    <div class="heart-enter" onclick="enterSite()">
+
+      <!-- corazón -->
+      <div class="heart-glass"></div>
+
+      <!-- TEXTO ARRIBA -->
+      <span class="heart-text">Entrar</span>
+
+      <!-- mini corazones -->
+      <i class="mini-heart mh1"></i>
+      <i class="mini-heart mh2"></i>
+      <i class="mini-heart mh3"></i>
+      <i class="mini-heart mh4"></i>
+
+    </div>
+  </div>
+</div>
+
+<!-- TRANSICIÓN PREMIUM -->
+<div id="page-transition"></div>
+
+<!-- ===============================
+     CONTENIDO PRINCIPAL
+================================ -->
+<div class="page-content">
+
+  <canvas id="heartsCanvas"></canvas>
+
+  <div class="wrapper">
+
+    <!-- BOTONES -->
+    <div class="menu-left">
+ <a href="#" onclick="abrirMarried(); return false;">♡ Married ♡</a>
+  <a href="#" onclick="abrirFriend(); return false;">♡ Friend ♡</a>
+      <a href="#" onclick="abrirGaleria(); return false;">♡ Galeria ♡</a>
+
+      <div class="btn-player">
+        <a href="#" onclick="togglePlayer(); return false;">♡ Musica ♡</a>
+
+        <div class="player-drop" id="playerDrop">
+          <div class="player-glass">
+            <div class="music-title">Musica</div>
+            <div class="song-name animated-song" id="songName">Cargando...</div>
+
+            <div class="player-controls">
+              <button id="prevBtn">⏮</button>
+              <button id="playPauseBtn">▶</button>
+              <button id="nextBtn">⏭</button>
+            </div>
+
+            <input type="range" id="progress" class="progress" value="0">
+          </div>
+        </div>
+      </div>
+    </div>
+
+<!-- CARD -->
+<div class="card">
+
+  <!-- AVATAR -->
+  <div class="avatar-wrap">
+    <div class="avatar">
+      <img src="https://xatimg.com/image/3vMg3mNnTnCs.png">
+    </div>
+
+
+  </div>
+
+  <!-- TEXTO -->
+  <div class="name">♥  𝙈𝙖𝙧𝙞𝙞𝙨 ♥</div>
+  <div class="subtitle">♡ Bienvenidos a mi xatspace ♡</div>
+
+  <div class="bio" id="typingText">
+ La naturaleza nos ha dado las piezas necesarias para alcanzar una riqueza y un bienestar excepcionales, pero nos ha dejado la tarea de juntarlas.
+  </div>
+
+  
+
+
+  <!-- FOOTER -->
+  <div class="footer">✦ By Fabricio ✦</div>
+
+</div>
+
+<!-- MODAL GALERIA -->
+<div class="modal-overlay" id="galeriaModal">
+  <div class="modal-content">
+
+    <span class="modal-close" onclick="cerrarGaleria()">×</span>
+
+    <div class="gallery-box">
+
+      <div class="gallery-header">
+        <span>⭐︎ɢᴀʟᴇʀɪᴀ⭐︎</span>
+      </div>
+
+      <div class="slider" id="slider">
+
+        <div class="slide active">
+          <img src="https://xatimg.com/image/SE8BpmwrSA0o.png">
+        </div>
+
+        <div class="slide right">
+          <img src="https://xatimg.com/image/ZrBt80hQu4LP.png">
+        </div>
+
+        <div class="slide left">
+          <img src="https://xatimg.com/image/jpyrn0LlOaGK.png">
+        </div>
+
+        <div class="slide right">
+          <img src="https://xatimg.com/image/AnMGDxMWoF2P.png">
+        </div> 
+        
+        <div class="slide right">
+          <img src="https://xatimg.com/image/TqZA5EU3eh8J.png">
+        </div> 
+        <!-- AGREGA MÁS SLIDES AQUÍ -->
+        <!--
+        <div class="slide">
+          <img src="URL_IMAGEN">
+        </div>
+        -->
+
+      </div>
+
+      <div class="nav prev" onclick="prev()">❮</div>
+      <div class="nav next" onclick="next()">❯</div>
+
+    </div>
+
+  </div>
+</div>
+
+
+<!-- MODAL FRIEND -->
+<div class="modal-overlay" id="friendModal">
+  <div class="modal-content">
+
+    <span class="modal-close" onclick="cerrarFriend()">×</span>
+
+    <div class="friends-card">
+
+      <div class="friends-title">♡ Friends ♡</div>
+
+      <div class="friends-list">
+
+        <!-- FRIEND 1 -->
+        <div class="friend-item">
+          <div class="friend-left">
+            <div class="avatar">Fb</div>
+            <div class="friend-info">
+              <div class="friend-name">Fabricio</div>
+              <div class="friend-id">1537898900</div>
+            </div>
+          </div>
+
+          <a class="friend-btn" href="https://xat.me/1537898900" target="_blank">
+            XAT.ME
+          </a>
+        </div>
+
+        <!-- FRIEND 2 -->
+        <div class="friend-item">
+          <div class="friend-left">
+            <div class="avatar">Pp</div>
+            <div class="friend-info">
+              <div class="friend-name">Peep</div>
+              <div class="friend-id">1459253504</div>
+            </div>
+          </div>
+
+          <a class="friend-btn" href="https://xat.me/1459253504" target="_blank">
+            XAT.ME
+          </a>
+        </div>
+
+        <!-- FRIEND 3 -->
+        <div class="friend-item">
+          <div class="friend-left">
+            <div class="avatar">Bi</div>
+            <div class="friend-info">
+              <div class="friend-name">Beei</div>
+              <div class="friend-id">108108</div>
+            </div>
+          </div>
+
+          <a class="friend-btn" href="https://xat.me/Beei" target="_blank">
+            XAT.ME
+          </a>
+        </div>
+
+
+
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL MARRIED -->
+<div class="modal-overlay" id="marriedModal">
+  <div class="modal-content">
+
+    <span class="modal-close" onclick="cerrarMarried()">×</span>
+
+    <div class="married-card">
+
+      <div class="avatar-wrap">
+        <div class="avatar">
+          <img src="https://xatimg.com/image/x0iTShQu3SUD.jpg" alt="Pareja">
+        </div>
+        <div class="married-heart"><span>❤</span></div>
+      </div>
+
+      <div class="name">Mauro</div>
+      <div class="id">1534999118</div>
+
+      <div class="message">
+  Mi amor te quiero..
+      </div>
+
+      <div class="xatme">
+        <a href="https://xat.me/lMauroxFcc" target="_blank">XAT.ME</a>
+      </div>
+
+
+    </div>
+
+  </div>
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const element = document.getElementById("typingText");
+  if (!element) return;
+
+  // Evita que se ejecute más de una vez
+  if (element.dataset.typed === "true") return;
+  element.dataset.typed = "true";
+
+  const text = element.textContent.trim();
+  element.textContent = "";
+
+  let index = 0;
+  const speed = 65;
+
+  function typeEffect() {
+    if (index < text.length) {
+      element.textContent += text.charAt(index);
+      index++;
+      setTimeout(typeEffect, speed);
+    }
+  }
+
+  typeEffect();
+});
+
+function abrirGaleria(){
+  document.getElementById("galeriaModal").classList.add("active");
+}
+
+function cerrarGaleria(){
+  document.getElementById("galeriaModal").classList.remove("active");
+}
+
+const canvas = document.getElementById("heartsCanvas");
+const ctx = canvas.getContext("2d");
+
+let w, h;
+function resize(){
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener("resize", resize);
+
+const hearts = [];
+const HEART_COUNT = 40;
+
+function createHeart(startTop = true){
+  return {
+    x: Math.random() * w,
+    y: startTop ? -30 : Math.random() * h,
+    size: 6 + Math.random() * 6,
+    speed: 0.25 + Math.random() * 0.6,
+    drift: (Math.random() - 0.5) * 0.2,
+    alpha: 0.12 + Math.random() * 0.25
+  };
+}
+
+/* Inicial */
+for(let i = 0; i < HEART_COUNT; i++){
+  hearts.push(createHeart(false));
+}
+
+function drawHeart(x, y, size, alpha, scaleX = 1.1, scaleY = 0.75){
+  ctx.save();
+  ctx.translate(x, y);
+
+  /* escala general + aplanado */
+  ctx.scale(size * scaleX, size * scaleY);
+
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-0.5, -0.6, -1.4, 0.3, 0, 1.6);
+  ctx.bezierCurveTo(1.4, 0.3, 0.5, -0.6, 0, 0);
+  ctx.closePath();
+
+  ctx.fillStyle = `rgba(255, 215, 225, ${alpha})`;
+  ctx.fill();
+
+  ctx.restore();
+}
+
+
+function animate(){
+  ctx.clearRect(0, 0, w, h);
+
+  hearts.forEach((heart, i) => {
+    heart.y += heart.speed;
+    heart.x += heart.drift;
+
+    drawHeart(heart.x, heart.y, heart.size, heart.alpha);
+
+    /* CUANDO SALE DE PANTALLA → NUEVO DESDE ARRIBA */
+    if(heart.y > h + 40){
+      hearts[i] = createHeart(true);
+    }
+  });
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+let songs = [
+  { name: "Beéle, Ovy On The Drums - Mi Refe", url: "music/Beéle, Ovy On The Drums - Mi Refe.mp3" },
+  { name: "Yapi - DONDE TE ESCONDES", url: "music/Yapi - DONDE TE ESCONDES.mp3" },
+];
+
+let audio = new Audio();
+let currentIndex = 0;
+let isPlaying = false;
+
+const playPauseBtn = document.getElementById("playPauseBtn");
+const nextBtn = document.getElementById("nextBtn");
+const prevBtn = document.getElementById("prevBtn");
+const songName = document.getElementById("songName");
+const progress = document.getElementById("progress");
+
+function loadSong(autoplay = false){
+  audio.src = songs[currentIndex].url;
+  songName.textContent = songs[currentIndex].name;
+
+  if(autoplay){
+    audio.play().then(()=>{
+      isPlaying = true;
+      playPauseBtn.textContent = "⏸";
+    }).catch(()=>{});
+  }
+}
+
+playPauseBtn.addEventListener("click", () => {
+  if(audio.paused){
+    audio.play();
+    isPlaying = true;
+    playPauseBtn.textContent = "⏸";
+  }else{
+    audio.pause();
+    isPlaying = false;
+    playPauseBtn.textContent = "▶";
+  }
+});
+
+nextBtn.onclick = () => {
+  currentIndex = (currentIndex + 1) % songs.length;
+  loadSong(true);
+};
+
+prevBtn.onclick = () => {
+  currentIndex = (currentIndex - 1 + songs.length) % songs.length;
+  loadSong(true);
+};
+
+// ▶ cuando termina la canción → pasa a la siguiente automáticamente
+audio.addEventListener("ended", () => {
+  currentIndex = (currentIndex + 1) % songs.length;
+  loadSong(true);
+});
+
+
+progress.addEventListener("input", () => {
+  if(audio.duration){
+    audio.currentTime = (progress.value / 100) * audio.duration;
+  }
+});
+
+// Carga inicial SIN reproducir
+loadSong(false);
+
+
+function togglePlayer(){
+  document
+    .getElementById("playerDrop")
+    .classList.toggle("active");
+}
+
+/* Bloquear clic derecho */
+document.addEventListener('contextmenu', function(e){
+  e.preventDefault();
+});
+
+/* Bloquear selección de texto */
+document.addEventListener('selectstart', function(e){
+  e.preventDefault();
+});
+
+/* Bloquear arrastrar imágenes/texto */
+document.addEventListener('dragstart', function(e){
+  e.preventDefault();
+});
+
+function enterSite(){
+  const intro = document.getElementById("intro");
+  if(!intro) return;
+
+  intro.style.pointerEvents = "none";
+
+  // 🔥 animación de entrada
+  document.body.classList.add("entered");
+
+  // 🔥 autoplay seguro (ya hubo click)
+  audio.play().then(()=>{
+    isPlaying = true;
+    playPauseBtn.textContent = "⏸";
+  }).catch(()=>{});
+
+  intro.style.transition = "opacity 1s ease";
+  intro.style.opacity = "0";
+
+  setTimeout(() => {
+    intro.remove();
+  }, 1100);
+}
+
+
+function spawnSparkle(){
+  const sparkle = document.createElement("div");
+  sparkle.className = "heart-sparkle";
+  sparkle.style.left = posX + "px";
+  sparkle.style.top = posY + "px";
+  document.body.appendChild(sparkle);
+
+  setTimeout(() => sparkle.remove(), 600);
+}
+
+document.addEventListener('mousemove', spawnSparkle);
+window.addEventListener("message", spawnSparkle);
+
+
+document.addEventListener("mousemove", function(e) {
+    let corazon = document.createElement("div");
+    corazon.className = "corazon-xat";
+    corazon.innerHTML = "❤";
+    corazon.style.left = (e.clientX + 5) + "px";
+    corazon.style.top = (e.clientY + 5) + "px";
+
+    document.body.appendChild(corazon);
+
+    setTimeout(() => {
+        corazon.remove();
+    }, 3500);
+});
+
+
+function abrirFriend(){
+  document.getElementById("friendModal").classList.add("active");
+}
+
+function cerrarFriend(){
+  document.getElementById("friendModal").classList.remove("active");
+}
+
+function abrirMarried(){
+  document.getElementById("marriedModal").classList.add("active");
+}
+
+function cerrarMarried(){
+  document.getElementById("marriedModal").classList.remove("active");
+}
+
+const slides = document.querySelectorAll('#galeriaModal .slide');
+let current = 0;
+
+function update(){
+  slides.forEach((s,i)=>{
+    s.className = 'slide';
+    if(i === current) s.classList.add('active');
+    else if(i === (current - 1 + slides.length) % slides.length) s.classList.add('left');
+    else if(i === (current + 1) % slides.length) s.classList.add('right');
+  });
+}
+
+function next(){
+  current = (current + 1) % slides.length;
+  update();
+}
+
+function prev(){
+  current = (current - 1 + slides.length) % slides.length;
+  update();
+}
+
+</script>
+
+</body>
+</html>
+
